@@ -12,8 +12,8 @@ import {
 export function useTheme() {
 	const {settings} = useApp();
 
-	const theme = useMemo(() => {
-		return {
+	const theme = useMemo(
+		() => ({
 			colors: colorSchemes[settings.colorScheme],
 			borders,
 			separators,
@@ -22,8 +22,9 @@ export function useTheme() {
 			decorators,
 			logo: ASCII_LOGO,
 			logoCompact: ASCII_LOGO_COMPACT,
-		};
-	}, [settings.colorScheme]);
+		}),
+		[settings.colorScheme],
+	);
 
 	return theme;
 }

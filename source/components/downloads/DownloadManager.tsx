@@ -11,12 +11,14 @@ import {useApp} from '../../context/AppContext.js';
 import {useTheme} from '../../theme/index.js';
 import type {PaperListItem} from '../../api/types.js';
 
+const emptyPapers: PaperListItem[] = [];
+
 export function DownloadManager() {
 	const {params, goBack} = useNavigation();
 	const {settings, updateSettings} = useApp();
 	const {colors} = useTheme();
 
-	const papers = (params['papers'] as PaperListItem[]) || [];
+	const papers = (params['papers'] as PaperListItem[]) || emptyPapers;
 	const [showPathPrompt, setShowPathPrompt] = useState(false);
 
 	const downloads = useDownloads(settings);
@@ -31,7 +33,7 @@ export function DownloadManager() {
 			initializedRef.current = true;
 			setShowPathPrompt(true);
 		}
-	}, [papers, settings.downloadPath, downloads.addToQueue]);
+	}, [papers, settings.downloadPath, downloads]);
 
 	const progress = downloads.getProgress();
 
@@ -57,6 +59,8 @@ export function DownloadManager() {
 	};
 
 	useInput((input, key) => {
+		if (showPathPrompt) return;
+
 		if (key.escape || input === 'q') {
 			goBack();
 			return;

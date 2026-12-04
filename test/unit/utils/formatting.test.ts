@@ -3,7 +3,7 @@ import {
 	truncate,
 	formatAuthors,
 	getApiDateString,
-} from '../../../source/utils/formatting';
+} from '../../../source/utils/formatting.js';
 
 describe('formatDate', () => {
 	it('formats ISO date correctly', () => {

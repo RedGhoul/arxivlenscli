@@ -5,6 +5,7 @@ import TextInput from 'ink-text-input';
 import {Frame} from '../common/Frame.js';
 import {useApp} from '../../context/AppContext.js';
 import {useTheme} from '../../theme/index.js';
+import {useTextInputFocus} from '../../hooks/useTextInputFocus.js';
 
 interface DownloadPathPromptProps {
 	onConfirm: (path: string) => void;
@@ -20,14 +21,16 @@ export function DownloadPathPrompt({
 	const defaultPath = settings.downloadPath || process.cwd();
 	const [path, setPath] = useState(defaultPath);
 
+	useTextInputFocus(true);
+
 	const handleSubmit = () => {
 		if (path.trim()) {
 			onConfirm(path.trim());
 		}
 	};
 
-	useInput((input, key) => {
-		if (key.escape || (input === 'q' && path === defaultPath)) {
+	useInput((_input, key) => {
+		if (key.escape) {
 			onCancel();
 			return;
 		}

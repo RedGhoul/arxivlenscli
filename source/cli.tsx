@@ -7,18 +7,18 @@ import App from './app.js';
 meow(
 	`
 	Usage
-	  $ arxivlenscli
+	  $ arxivlens
 
 	Navigation
 	  Arrow keys  Navigate menus and lists
 	  Enter       Select/confirm
 	  Tab         Next field (in forms)
 	  Esc         Go back
-	  q           Quit (from main menu)
-	  Q           Force quit (from anywhere)
+	  q / Q       Quit outside text fields
+	  Ctrl+C      Quit from anywhere
 
 	Paper Actions
-	  a           Open paper on arXiv
+	  o           Open paper on arXiv
 	  p           Open PDF
 	  m           Toggle full abstract
 

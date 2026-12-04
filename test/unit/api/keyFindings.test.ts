@@ -2,6 +2,8 @@ import {apiClient} from '../../../source/api/client.js';
 import {getKeyFindings} from '../../../source/api/keyFindings.js';
 import {mockKeyFindings} from '../../fixtures/data.js';
 
+jest.mock('node:process', () => ({env: {ARXIVLENS_API_KEY: 'test-fixture'}}));
+
 jest.mock('../../../source/api/client.js', () => ({
 	apiClient: {get: jest.fn()},
 }));
@@ -9,6 +11,10 @@ jest.mock('../../../source/api/client.js', () => ({
 const get = apiClient.get as unknown as jest.Mock;
 
 describe('api/keyFindings - getKeyFindings', () => {
+	afterEach(() => {
+		jest.restoreAllMocks();
+	});
+
 	beforeEach(() => {
 		jest.clearAllMocks();
 	});
@@ -18,7 +24,28 @@ describe('api/keyFindings - getKeyFindings', () => {
 
 		await getKeyFindings('2301.00001');
 
-		expect(get).toHaveBeenCalledWith('/papers/2301.00001/key-findings');
+		expect(get).toHaveBeenCalledWith(
+			'/papers/2301.00001/key-findings',
+			expect.objectContaining({maxRedirects: 0}),
+		);
+	});
+
+	it('sends the configured key without following redirects', async () => {
+		get.mockResolvedValue({status: 200, data: mockKeyFindings});
+		await getKeyFindings('example');
+		expect(get).toHaveBeenCalledWith(
+			'/papers/example/key-findings',
+			expect.objectContaining({
+				headers: {'X-API-KEY': 'test-fixture'},
+				maxRedirects: 0,
+			}),
+		);
+	});
+	it('explains how to authenticate on a 401', async () => {
+		get.mockResolvedValue({status: 401});
+		await expect(getKeyFindings('example')).rejects.toThrow(
+			'ARXIVLENS_API_KEY',
+		);
 	});
 
 	it('returns ready: true with findings on 200', async () => {

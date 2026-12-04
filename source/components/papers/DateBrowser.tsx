@@ -5,73 +5,40 @@ import SelectInput from 'ink-select-input';
 import {Header} from '../common/Header.js';
 import {Footer} from '../common/Footer.js';
 import {Frame} from '../common/Frame.js';
-import {Spinner} from '../common/Spinner.js';
-import {ErrorMessage} from '../common/ErrorMessage.js';
 import {useNavigation} from '../../hooks/useNavigation.js';
-import {usePapersByDate} from '../../hooks/usePapers.js';
 import {usePageSize} from '../../hooks/usePageSize.js';
-import {useApp} from '../../context/AppContext.js';
 import {DATE_PRESETS} from '../../utils/constants.js';
 import {getPresetDate, getApiDateString} from '../../utils/formatting.js';
 import {useTheme} from '../../theme/index.js';
+import {useTextInputFocus} from '../../hooks/useTextInputFocus.js';
 
 type Mode = 'preset' | 'custom';
 
 export function DateBrowser() {
 	const {navigate, goBack} = useNavigation();
-	const {fetchByDate, loading, error} = usePapersByDate();
-	const {setPapersList} = useApp();
 	const {colors, symbols} = useTheme();
 	const pageSize = usePageSize();
 
 	const [mode, setMode] = useState<Mode>('preset');
 	const [customDate, setCustomDate] = useState(getApiDateString(new Date()));
 
-	const loadPapersForDate = async (date: string) => {
-		const result = await fetchByDate(date, 1, pageSize);
-		const allPapers = result?.papers || [];
-		if (result?.pagination) {
-			setPapersList(allPapers);
-			navigate('date-papers', {
-				title: `Papers from ${date}`,
-				source: 'date',
-				date,
-				totalCount: result.pagination.total,
-				page: 1,
-				totalPages: Math.ceil(result.pagination.total / pageSize),
-				hasNext: pageSize < result.pagination.total,
-				hasPrev: false,
-				pageSize,
-			});
-		} else {
-			setPapersList(allPapers);
-			navigate('date-papers', {
-				title: `Papers from ${date}`,
-				source: 'date',
-				date,
-				totalCount: allPapers.length,
-				page: 1,
-				totalPages: Math.ceil(allPapers.length / pageSize),
-				hasNext: pageSize < allPapers.length,
-				hasPrev: false,
-				pageSize,
-			});
-		}
+	useTextInputFocus(mode === 'custom');
+
+	const loadPapersForDate = (date: string) => {
+		navigate('date-papers', {date, pageSize, title: `Papers from ${date}`});
 	};
 
-	const handlePresetSelect = async (item: {value: string}) => {
+	const handlePresetSelect = (item: {value: string}) => {
 		if (item.value === 'custom') {
 			setMode('custom');
 			return;
 		}
 
 		const date = getPresetDate(item.value);
-		await loadPapersForDate(date);
+		loadPapersForDate(date);
 	};
 
 	useInput((input, key) => {
-		if (loading) return;
-
 		if (key.escape) {
 			if (mode === 'custom') {
 				setMode('preset');
@@ -92,25 +59,6 @@ export function DateBrowser() {
 			}
 		}
 	});
-
-	if (loading) {
-		return (
-			<Box flexDirection="column">
-				<Header subtitle="Loading papers..." showLogo={false} compact />
-				<Spinner message="Fetching papers by date..." />
-			</Box>
-		);
-	}
-
-	if (error) {
-		return (
-			<Box flexDirection="column">
-				<Header subtitle="Browse by Date" showLogo={false} compact />
-				<ErrorMessage message={error} />
-				<Footer hints={[]} />
-			</Box>
-		);
-	}
 
 	return (
 		<Box flexDirection="column">

@@ -13,6 +13,7 @@ import {
 	updateSettings as updateConfigSettings,
 } from '../config/settings.js';
 import {validateDownloadPath} from '../api/downloads.js';
+import {useTextInputRegistry} from '../hooks/useTextInputRegistry.js';
 
 interface NavigationState {
 	route: Route;
@@ -43,6 +44,9 @@ interface AppState {
 
 	showHelp: boolean;
 	toggleHelp: () => void;
+
+	textInputActive: boolean;
+	registerTextInput: () => () => void;
 }
 
 const AppContext = createContext<AppState | undefined>(undefined);
@@ -66,6 +70,8 @@ export function AppProvider({children}: {children: ReactNode}) {
 	const toggleHelp = useCallback(() => {
 		setShowHelp(prev => !prev);
 	}, []);
+
+	const {textInputActive, registerTextInput} = useTextInputRegistry();
 
 	const updateSettings = useCallback(
 		(updates: Partial<Settings>): {success: boolean; error?: string} => {
@@ -137,6 +143,8 @@ export function AppProvider({children}: {children: ReactNode}) {
 				updateSettings,
 				showHelp,
 				toggleHelp,
+				textInputActive,
+				registerTextInput,
 			}}
 		>
 			{children}

@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useCallback} from 'react';
+import React, {useEffect, useCallback} from 'react';
 import {Box, Text} from 'ink';
 import {Header} from '../common/Header.js';
 import {Footer} from '../common/Footer.js';
@@ -16,31 +16,21 @@ import type {PaperListItem as PaperListItemType} from '../../api/types.js';
 export function DatePapers() {
 	const {params, navigate, goBack} = useNavigation();
 	const {setSelectedPaper} = useApp();
-	const {fetchByDate, loading, error} = usePapersByDate();
+	const {fetchByDate, data, loading, error} = usePapersByDate();
 	const {colors} = useTheme();
 
-	const [papers, setPapers] = useState<PaperListItemType[]>([]);
-
+	const page = (params['page'] as number) || 1;
+	const papers = data?.papers ?? [];
+	const totalCount = data?.totalCount ?? 0;
+	const totalPages = data?.totalPages ?? 1;
+	const hasNext = data?.hasNextPage ?? false;
+	const hasPrev = data?.hasPreviousPage ?? false;
 	const title = (params['title'] as string) || 'Papers';
 	const date = params['date'] as string;
-	const page = (params['page'] as number) || 1;
-	const totalPages = (params['totalPages'] as number) || 1;
-	const hasNext = (params['hasNext'] as boolean) || false;
-	const hasPrev = (params['hasPrev'] as boolean) || false;
-	const totalCount = (params['totalCount'] as number) || 0;
 	const pageSize = (params['pageSize'] as number) || 20;
 
 	useEffect(() => {
-		async function fetchResults() {
-			if (date) {
-				const result = await fetchByDate(date, page, pageSize);
-				if (result) {
-					setPapers(result.papers || []);
-				}
-			}
-		}
-
-		void fetchResults();
+		void fetchByDate(date, page, pageSize);
 	}, [page, date, pageSize, fetchByDate]);
 
 	const handleSelectPaper = useCallback(
@@ -53,38 +43,6 @@ export function DatePapers() {
 		[setSelectedPaper, navigate],
 	);
 
-	const handlePreviousPage = useCallback(async () => {
-		if (date) {
-			const result = await fetchByDate(date, page - 1, pageSize);
-			if (result?.pagination) {
-				setPapers(result.papers || []);
-				navigate('date-papers', {
-					...params,
-					page: page - 1,
-					totalPages: Math.ceil(result.pagination.total / pageSize),
-					hasNext: (page - 1) * pageSize < result.pagination.total,
-					hasPrev: page - 1 > 1,
-				});
-			}
-		}
-	}, [date, fetchByDate, page, pageSize, navigate, params]);
-
-	const handleNextPage = useCallback(async () => {
-		if (date) {
-			const result = await fetchByDate(date, page + 1, pageSize);
-			if (result?.pagination) {
-				setPapers(result.papers || []);
-				navigate('date-papers', {
-					...params,
-					page: page + 1,
-					totalPages: Math.ceil(result.pagination.total / pageSize),
-					hasNext: (page + 1) * pageSize < result.pagination.total,
-					hasPrev: true,
-				});
-			}
-		}
-	}, [date, fetchByDate, page, pageSize, navigate, params]);
-
 	const {selectedIndex} = usePaperListNavigation({
 		papers,
 		loading,
@@ -92,8 +50,12 @@ export function DatePapers() {
 		hasNext,
 		hasPrev,
 		onSelectPaper: handleSelectPaper,
-		onPreviousPage: handlePreviousPage,
-		onNextPage: handleNextPage,
+		onPreviousPage() {
+			navigate('date-papers', {...params, page: page - 1});
+		},
+		onNextPage() {
+			navigate('date-papers', {...params, page: page + 1});
+		},
 		onGoBack: goBack,
 	});
 

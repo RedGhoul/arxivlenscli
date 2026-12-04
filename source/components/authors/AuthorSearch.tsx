@@ -8,12 +8,15 @@ import {Spinner} from '../common/Spinner.js';
 import {ErrorMessage} from '../common/ErrorMessage.js';
 import {useNavigation} from '../../hooks/useNavigation.js';
 import {useAuthorSearch} from '../../hooks/useAuthors.js';
+import {useTextInputFocus} from '../../hooks/useTextInputFocus.js';
 import {colors, symbols} from '../../theme/index.js';
 
 export function AuthorSearch() {
 	const {navigate, goBack} = useNavigation();
 	const {search, loading, error} = useAuthorSearch();
 	const [query, setQuery] = useState('');
+
+	useTextInputFocus(!loading);
 
 	const handleSearch = async () => {
 		if (!query.trim()) return;
@@ -32,8 +35,8 @@ export function AuthorSearch() {
 		}
 	};
 
-	useInput((input, key) => {
-		if (key.escape || input === 'q') {
+	useInput((_input, key) => {
+		if (key.escape) {
 			goBack();
 			return;
 		}

@@ -14,6 +14,7 @@ import {useApp} from '../../context/AppContext.js';
 import {SORT_OPTIONS} from '../../utils/constants.js';
 import {useTheme} from '../../theme/index.js';
 import {useSearchHistory} from '../../hooks/useSearchHistory.js';
+import {useTextInputFocus} from '../../hooks/useTextInputFocus.js';
 import {SearchSuggestions} from './SearchSuggestions.js';
 
 type FocusField = 'query' | 'sort' | 'recent' | 'cited' | 'submit';
@@ -39,6 +40,8 @@ export function PaperSearch() {
 	const [suggestions, setSuggestions] = useState<string[]>([]);
 	const [suggestionIndex, setSuggestionIndex] = useState(0);
 	const [showSuggestions, setShowSuggestions] = useState(false);
+
+	useTextInputFocus(focusField === 'query' && !loading);
 
 	useEffect(() => {
 		if (focusField !== 'query') {

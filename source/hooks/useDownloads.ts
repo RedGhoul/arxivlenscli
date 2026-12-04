@@ -170,13 +170,14 @@ export function useDownloads(settings: Settings) {
 	}, [settings, updateItemStatus]);
 
 	// Cleanup pending timeout on unmount
-	useEffect(() => {
-		return () => {
+	useEffect(
+		() => () => {
 			if (pendingProcessRef.current) {
 				clearTimeout(pendingProcessRef.current);
 			}
-		};
-	}, []);
+		},
+		[],
+	);
 
 	const startDownloads = useCallback(() => {
 		if (!isExecutingRef.current) {

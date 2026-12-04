@@ -1,7 +1,6 @@
 import {apiClient} from './client.js';
 import type {
 	PaperSearchResponse,
-	PapersByDateResponse,
 	PaperDetailResponse,
 	CategoriesResponse,
 	SearchParams,
@@ -29,12 +28,12 @@ export async function searchPapers(
 export async function getPapersByDate(
 	date: string,
 	page = 1,
-	limit = 20,
-): Promise<PapersByDateResponse> {
-	const response = await apiClient.get<PapersByDateResponse>(
+	pageSize = 20,
+): Promise<PaperSearchResponse> {
+	const response = await apiClient.get<PaperSearchResponse>(
 		`/papers/by-date/${date}`,
 		{
-			params: {page, limit},
+			params: {page, pageSize},
 		},
 	);
 	return response.data;
