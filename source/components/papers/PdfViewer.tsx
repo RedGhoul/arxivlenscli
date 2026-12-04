@@ -1,6 +1,7 @@
 import React, {useState, useEffect} from 'react';
-import {Box, Text, useInput, useStdout, useApp as useInkApp} from 'ink';
+import {Box, Text, useStdout, useApp as useInkApp} from 'ink';
 import terminalImage from 'terminal-image';
+import {useScreenInput} from '../../hooks/useScreenInput.js';
 import {Header} from '../common/Header.js';
 import {Footer} from '../common/Footer.js';
 import {Spinner} from '../common/Spinner.js';
@@ -79,7 +80,7 @@ export function PdfViewer() {
 		};
 	}, [viewMode, currentPage, loadPageImage]);
 
-	useInput((input, key) => {
+	useScreenInput((input, key) => {
 		if (key.escape) {
 			goBack();
 			return;
@@ -91,13 +92,13 @@ export function PdfViewer() {
 		}
 
 		// Page navigation
-		if (input === 'n' || key.rightArrow) {
+		if (currentPage < totalPages && (input === 'n' || key.rightArrow)) {
 			nextPage();
 			setScrollOffset(0);
 			setImageData(null);
 		}
 
-		if (input === 'p' || key.leftArrow) {
+		if (currentPage > 1 && (input === 'p' || key.leftArrow)) {
 			prevPage();
 			setScrollOffset(0);
 			setImageData(null);

@@ -1,4 +1,5 @@
 import {secureArxivUrl} from '../utils/arxivUrl.js';
+import {randomUUID} from 'node:crypto';
 import {Buffer} from 'node:buffer';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,13 +10,29 @@ import {DOWNLOAD_TIMEOUT_MS} from '../config/constants.js';
 
 const MAX_FILENAME_LENGTH = 200;
 
-export async function checkFileExists(filePath: string): Promise<boolean> {
+function hasPdfMarkers(header: Buffer, trailer: Buffer): boolean {
+	return (
+		header.toString('latin1', 0, 5) === '%PDF-' &&
+		trailer.toString('latin1').trimEnd().endsWith('%%EOF')
+	);
+}
+
+async function hasCompletePdf(filePath: string): Promise<boolean> {
 	try {
-		await fs.promises.access(filePath);
-		return true;
-	} catch {
-		// File doesn't exist or is inaccessible - treat as non-existent
-		return false;
+		const file = await fs.promises.open(filePath, 'r');
+		try {
+			const {size} = await file.stat();
+			const header = Buffer.alloc(5);
+			const trailer = Buffer.alloc(Math.min(1024, size));
+			await file.read(header, 0, header.length, 0);
+			await file.read(trailer, 0, trailer.length, size - trailer.length);
+			return hasPdfMarkers(header, trailer);
+		} finally {
+			await file.close();
+		}
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false;
+		throw error;
 	}
 }
 
@@ -159,7 +176,7 @@ export async function downloadPaper(
 	const dir = path.dirname(downloadPath);
 	await fs.promises.mkdir(dir, {recursive: true});
 
-	if (await checkFileExists(downloadPath)) {
+	if (await hasCompletePdf(downloadPath)) {
 		return downloadPath;
 	}
 
@@ -212,7 +229,20 @@ export async function downloadPaper(
 		}
 
 		const buffer = Buffer.concat(chunks);
-		await fs.promises.writeFile(downloadPath, buffer);
+		if (!hasPdfMarkers(buffer, buffer.subarray(-1024))) {
+			throw new Error('Downloaded file is not a complete PDF');
+		}
+
+		const temporaryPath = path.join(dir, `.${randomUUID()}.part`);
+		try {
+			await fs.promises.writeFile(temporaryPath, buffer, {
+				signal: combinedSignal,
+			});
+			combinedSignal.throwIfAborted();
+			await fs.promises.rename(temporaryPath, downloadPath);
+		} finally {
+			await fs.promises.rm(temporaryPath, {force: true});
+		}
 
 		return downloadPath;
 	} catch (error) {

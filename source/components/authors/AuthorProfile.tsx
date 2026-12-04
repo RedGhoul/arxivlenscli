@@ -1,5 +1,6 @@
 import React, {useState, useEffect} from 'react';
-import {Box, Text, useInput} from 'ink';
+import {Box, Text} from 'ink';
+import {useScreenInput} from '../../hooks/useScreenInput.js';
 import {Header} from '../common/Header.js';
 import {Footer} from '../common/Footer.js';
 import {Spinner} from '../common/Spinner.js';
@@ -29,7 +30,7 @@ export function AuthorProfile() {
 	const papers = author?.papers || [];
 	const displayPapers = papers.slice(0, 10);
 
-	useInput((input, key) => {
+	useScreenInput((input, key) => {
 		if (loading && !author) return;
 
 		if (key.escape || input === 'q') {

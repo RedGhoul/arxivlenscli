@@ -1,13 +1,14 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Box, Text, useInput, useApp as useInkApp} from 'ink';
+import {Box, Text, useApp as useInkApp} from 'ink';
 import open from 'open';
+import {useScreenInput} from '../../hooks/useScreenInput.js';
+import {useApp} from '../../context/AppContext.js';
 import {Header} from '../common/Header.js';
 import {Footer} from '../common/Footer.js';
 import {Spinner} from '../common/Spinner.js';
 import {ErrorMessage} from '../common/ErrorMessage.js';
 import {useNavigation} from '../../hooks/useNavigation.js';
 import {usePaperDetail} from '../../hooks/usePapers.js';
-import {useApp} from '../../context/AppContext.js';
 import {formatDate, formatAuthors} from '../../utils/formatting.js';
 
 import {secureArxivUrl} from '../../utils/arxivUrl.js';
@@ -41,7 +42,7 @@ export function PaperDetail() {
 
 	const paper = data?.paper ?? selectedPaper;
 
-	useInput(async (input, key) => {
+	useScreenInput(async (input, key) => {
 		if (key.escape) {
 			goBack();
 			return;

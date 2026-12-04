@@ -1,6 +1,8 @@
 import React, {useState, useEffect} from 'react';
-import {Box, Text, useInput} from 'ink';
+import {Box, Text} from 'ink';
 import SelectInput from 'ink-select-input';
+import {useScreenInput} from '../../hooks/useScreenInput.js';
+import {useApp} from '../../context/AppContext.js';
 import {Header} from '../common/Header.js';
 import {Footer} from '../common/Footer.js';
 import {Frame} from '../common/Frame.js';
@@ -10,7 +12,6 @@ import {useNavigation} from '../../hooks/useNavigation.js';
 import {useCategories, usePaperSearch} from '../../hooks/usePapers.js';
 import {useCategoryCounts} from '../../hooks/useCategoryCounts.js';
 import {usePageSize} from '../../hooks/usePageSize.js';
-import {useApp} from '../../context/AppContext.js';
 import type {CategoryGroup} from '../../api/types.js';
 import {useTheme} from '../../theme/index.js';
 import {formatCount} from '../../utils/formatting.js';
@@ -26,7 +27,7 @@ export function CategoryBrowser() {
 		error: categoriesError,
 	} = useCategories();
 	const {search, loading: loadingPapers, error: searchError} = usePaperSearch();
-	const {setPapersList, setLastSearchParams} = useApp();
+	const {showHelp, setPapersList, setLastSearchParams} = useApp();
 	const {colors, symbols} = useTheme();
 	const pageSize = usePageSize();
 	const {
@@ -76,17 +77,13 @@ export function CategoryBrowser() {
 				source: 'category',
 				category: categoryCode,
 				searchParams: params,
-				totalCount: result.totalCount,
-				page: result.page,
-				totalPages: result.totalPages,
-				hasNext: result.hasNextPage,
-				hasPrev: result.hasPreviousPage,
+				result,
 				pageSize,
 			});
 		}
 	};
 
-	useInput((input, key) => {
+	useScreenInput((input, key) => {
 		if (loadingCategories || loadingPapers) return;
 
 		if (key.escape) {
@@ -143,7 +140,11 @@ export function CategoryBrowser() {
 						<Box marginBottom={1}>
 							<Text color={colors.muted}>{symbols.prompt} Select a group:</Text>
 						</Box>
-						<SelectInput items={groupItems} onSelect={handleGroupSelect} />
+						<SelectInput
+							isFocused={!showHelp}
+							items={groupItems}
+							onSelect={handleGroupSelect}
+						/>
 					</Box>
 				</Frame>
 				<Footer hints={[]} />
@@ -181,6 +182,7 @@ export function CategoryBrowser() {
 				<Frame title={selectedGroup.name.toUpperCase()} width={60}>
 					<Box flexDirection="column" paddingY={1}>
 						<SelectInput
+							isFocused={!showHelp}
 							items={categoryItems}
 							onSelect={handleCategorySelect}
 							limit={15}

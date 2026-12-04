@@ -1,7 +1,9 @@
 import React, {useState, useEffect} from 'react';
-import {Box, Text, useInput} from 'ink';
+import {Box, Text} from 'ink';
 import TextInput from 'ink-text-input';
 import SelectInput from 'ink-select-input';
+import {useScreenInput} from '../../hooks/useScreenInput.js';
+import {useApp} from '../../context/AppContext.js';
 import {Header} from '../common/Header.js';
 import {Footer} from '../common/Footer.js';
 import {Frame} from '../common/Frame.js';
@@ -10,7 +12,6 @@ import {ErrorMessage} from '../common/ErrorMessage.js';
 import {useNavigation} from '../../hooks/useNavigation.js';
 import {usePaperSearch} from '../../hooks/usePapers.js';
 import {usePageSize} from '../../hooks/usePageSize.js';
-import {useApp} from '../../context/AppContext.js';
 import {SORT_OPTIONS} from '../../utils/constants.js';
 import {useTheme} from '../../theme/index.js';
 import {useSearchHistory} from '../../hooks/useSearchHistory.js';
@@ -22,7 +23,7 @@ type FocusField = 'query' | 'sort' | 'recent' | 'cited' | 'submit';
 export function PaperSearch() {
 	const {navigate, goBack} = useNavigation();
 	const {search, loading, error} = usePaperSearch();
-	const {setLastSearchParams, setPapersList} = useApp();
+	const {showHelp, setLastSearchParams, setPapersList} = useApp();
 	const {colors, symbols} = useTheme();
 	const pageSize = usePageSize();
 
@@ -63,7 +64,7 @@ export function PaperSearch() {
 	};
 
 	const handleSearch = async () => {
-		if (!query.trim()) return;
+		if (loading || !query.trim()) return;
 		setShowSuggestions(false);
 		addToHistory(query.trim());
 
@@ -84,17 +85,13 @@ export function PaperSearch() {
 				title: `Search: "${query.trim()}"`,
 				source: 'search',
 				searchParams: params,
-				totalCount: result.totalCount,
-				page: result.page,
-				totalPages: result.totalPages,
-				hasNext: result.hasNextPage,
-				hasPrev: result.hasPreviousPage,
+				result,
 				pageSize,
 			});
 		}
 	};
 
-	useInput((input, key) => {
+	useScreenInput((input, key) => {
 		if (showSortDropdown) {
 			if (key.escape) {
 				setShowSortDropdown(false);
@@ -240,8 +237,7 @@ export function PaperSearch() {
 						<TextInput
 							value={query}
 							onChange={handleQueryChange}
-							onSubmit={handleSearch}
-							focus={focusField === 'query'}
+							focus={!showHelp && focusField === 'query'}
 							placeholder="Enter search terms..."
 						/>
 					</Box>
@@ -269,6 +265,7 @@ export function PaperSearch() {
 					{showSortDropdown && (
 						<Box marginLeft={4} marginBottom={1}>
 							<SelectInput
+								isFocused={!showHelp}
 								items={SORT_OPTIONS.map(o => ({
 									label: o.label,
 									value: o.value,

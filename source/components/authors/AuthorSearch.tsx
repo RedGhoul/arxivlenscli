@@ -1,6 +1,8 @@
 import React, {useState} from 'react';
-import {Box, Text, useInput} from 'ink';
+import {Box, Text} from 'ink';
 import TextInput from 'ink-text-input';
+import {useApp} from '../../context/AppContext.js';
+import {useScreenInput} from '../../hooks/useScreenInput.js';
 import {Header} from '../common/Header.js';
 import {Footer} from '../common/Footer.js';
 import {Frame} from '../common/Frame.js';
@@ -12,6 +14,7 @@ import {useTextInputFocus} from '../../hooks/useTextInputFocus.js';
 import {colors, symbols} from '../../theme/index.js';
 
 export function AuthorSearch() {
+	const {showHelp} = useApp();
 	const {navigate, goBack} = useNavigation();
 	const {search, loading, error} = useAuthorSearch();
 	const [query, setQuery] = useState('');
@@ -35,7 +38,7 @@ export function AuthorSearch() {
 		}
 	};
 
-	useInput((_input, key) => {
+	useScreenInput((_input, key) => {
 		if (key.escape) {
 			goBack();
 			return;
@@ -66,9 +69,9 @@ export function AuthorSearch() {
 					<Box>
 						<Text color={colors.primary}>{symbols.prompt} Author name: </Text>
 						<TextInput
+							focus={!showHelp}
 							value={query}
 							onChange={setQuery}
-							onSubmit={handleSearch}
 							placeholder="Enter author name..."
 						/>
 					</Box>
