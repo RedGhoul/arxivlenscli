@@ -1,3 +1,4 @@
+import {secureArxivUrl} from '../utils/arxivUrl.js';
 import {Buffer} from 'node:buffer';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -77,7 +78,7 @@ async function downloadPdfInternal(url: string): Promise<string> {
 		// Cache miss or file doesn't exist - proceed to download
 	}
 
-	const response = await fetch(url);
+	const response = await fetch(secureArxivUrl(url));
 	if (!response.ok) {
 		throw new Error(`Failed to download PDF: ${response.statusText}`);
 	}

@@ -45,11 +45,7 @@ export function usePdf(pdfUrl: string) {
 
 		// Destroy previous PDF document before loading new one
 		if (pdfDocRef.current) {
-			try {
-				pdfDocRef.current.destroy();
-			} catch {
-				// PDF document may already be destroyed or invalid
-			}
+			void pdfDocRef.current.loadingTask.destroy().catch(() => undefined);
 
 			pdfDocRef.current = null;
 		}
@@ -69,7 +65,7 @@ export function usePdf(pdfUrl: string) {
 				const pdfDoc = await loadPdfDocument(filePath);
 				// Check again after async operation
 				if (cancelled || currentLoadId !== loadingIdRef.current) {
-					pdfDoc.destroy();
+					await pdfDoc.loadingTask.destroy();
 					return;
 				}
 
@@ -125,11 +121,7 @@ export function usePdf(pdfUrl: string) {
 			// eslint-disable-next-line react-hooks/exhaustive-deps -- currentLoadId is intentionally captured at effect creation
 			const isCurrentLoad = currentLoadId === loadingIdRef.current;
 			if (isCurrentLoad && pdfDocRef.current) {
-				try {
-					pdfDocRef.current.destroy();
-				} catch {
-					// PDF document may already be destroyed or invalid
-				}
+				void pdfDocRef.current.loadingTask.destroy().catch(() => undefined);
 
 				pdfDocRef.current = null;
 			}

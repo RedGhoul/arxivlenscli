@@ -57,15 +57,15 @@ cleanup() {
 }
 trap 'trap - INT TERM; cleanup || true; exit 143' INT TERM
 
-NODE_IMAGE=node:20-bookworm
+NODE_IMAGE=node:22-bookworm
 node_env=(-e npm_config_cache=/work/.cache/npm -e npm_config_update_notifier=false)
 
 case "${1:-}" in
   init) init "$NODE_IMAGE" ;;
-  install) task install "$NODE_IMAGE" 2 3g 'node --version && npm --version && npm ci' "${node_env[@]}" ;;
+  install) task install "$NODE_IMAGE" 2 3g 'node --version && npm --version && npm audit && npm ci --ignore-scripts' "${node_env[@]}" ;;
   # The container sees every host CPU; cap Jest workers to the container's
   # CPU budget (a GitHub runner had 2 cores) so workers are not OOM-killed.
-  test) task test "$NODE_IMAGE" 2 4g 'npm test -- --maxWorkers=2' "${node_env[@]}" --network none ;;
+  test) task test "$NODE_IMAGE" 2 4g 'npm test -- --maxWorkers=2 && npm pack --dry-run' "${node_env[@]}" --network none ;;
   cleanup) cleanup ;;
   *) echo 'Usage: ci/run.sh init|install|test|cleanup' >&2; exit 2 ;;
 esac

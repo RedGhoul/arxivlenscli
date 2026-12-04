@@ -88,7 +88,7 @@ const SETTINGS_OPTIONS: SettingOption[] = [
 
 export function SettingsScreen() {
 	const {colors, symbols, separators} = useTheme();
-	const {settings, updateSettings} = useApp();
+	const {settings, updateSettings, goBack} = useApp();
 	const [selectedIndex, setSelectedIndex] = useState(0);
 	const [message, setMessage] = useState<{
 		text: string;
@@ -167,6 +167,11 @@ export function SettingsScreen() {
 	};
 
 	useInput((input, key) => {
+		if (key.escape) {
+			goBack();
+			return;
+		}
+
 		if (key.upArrow) {
 			setSelectedIndex(i => Math.max(0, i - 1));
 		} else if (key.downArrow) {

@@ -35,17 +35,6 @@ export interface PaperSearchResponse {
 	hasPreviousPage: boolean;
 }
 
-export interface DatePagination {
-	total: number;
-	page: number;
-	limit: number;
-}
-
-export interface PapersByDateResponse {
-	papers: PaperListItem[];
-	pagination: DatePagination;
-}
-
 export interface PaperDetailResponse {
 	paper: PaperDetail;
 }

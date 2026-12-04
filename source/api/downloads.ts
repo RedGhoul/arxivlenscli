@@ -1,3 +1,4 @@
+import {secureArxivUrl} from '../utils/arxivUrl.js';
 import {Buffer} from 'node:buffer';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,9 +21,9 @@ export async function checkFileExists(filePath: string): Promise<boolean> {
 
 export function sanitizeFileName(name: string): string {
 	let sanitized = name
-		.replace(/[<>:"/\\|?*]/g, '-')
-		.replace(/\s+/g, '-')
-		.replace(/-+/g, '-')
+		.replaceAll(/[<>:"/\\|?*]/g, '-')
+		.replaceAll(/\s+/g, '-')
+		.replaceAll(/-+/g, '-')
 		.trim();
 
 	if (sanitized.length > MAX_FILENAME_LENGTH) {
@@ -175,7 +176,9 @@ export async function downloadPaper(
 		: timeoutController.signal;
 
 	try {
-		const response = await fetch(paper.pdfLink, {signal: combinedSignal});
+		const response = await fetch(secureArxivUrl(paper.pdfLink), {
+			signal: combinedSignal,
+		});
 
 		if (!response.ok) {
 			throw new Error(`Failed to download PDF: ${response.statusText}`);

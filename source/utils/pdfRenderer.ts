@@ -1,17 +1,11 @@
 import type {Buffer} from 'node:buffer';
 import fs from 'node:fs';
-import {fileURLToPath} from 'node:url';
-import path from 'node:path';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {createCanvas, type Canvas} from '@napi-rs/canvas';
 
-// Configure pdfjs worker
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const workerPath = path.join(
-	__dirname,
-	'../../node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs',
+pdfjs.GlobalWorkerOptions.workerSrc = import.meta.resolve(
+	'pdfjs-dist/legacy/build/pdf.worker.mjs',
 );
-pdfjs.GlobalWorkerOptions.workerSrc = workerPath;
 
 export type PdfTextPage = {
 	pageNumber: number;

@@ -11,13 +11,13 @@ function sanitizeErrorMessage(message: string): string {
 		message
 			// Remove ANSI escape sequences (e.g., ESC[31m for colors)
 			// eslint-disable-next-line no-control-regex
-			.replace(/\u001B\[[\d;]*[A-Za-z]/g, '')
+			.replaceAll(/\u001B\[[\d;]*[A-Za-z]/g, '')
 			// Remove other escape sequences (OSC, CSI, etc.)
 			// eslint-disable-next-line no-control-regex
-			.replace(/\u001B[PX^_\]\\][^\u001B]*(?:\u001B\\|\u0007)?/g, '')
+			.replaceAll(/\u001B[PX^_\]\\][^\u001B]*(?:\u001B\\|\u0007)?/g, '')
 			// Remove control characters except tab, newline, carriage return
 			// eslint-disable-next-line no-control-regex
-			.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+			.replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
 			// Limit length to prevent DoS via extremely long messages
 			.slice(0, 500)
 	);

@@ -18,25 +18,34 @@ import {AuthorProfile} from './components/authors/AuthorProfile.js';
 import {DownloadManager} from './components/downloads/DownloadManager.js';
 import {SettingsScreen} from './components/settings/SettingsScreen.js';
 import {HelpOverlay} from './components/common/HelpOverlay.js';
+import {getGlobalKeyAction} from './utils/globalKeys.js';
 
 function Router() {
-	const {navigation, goBack, canGoBack, showHelp, toggleHelp} = useApp();
+	const {navigation, showHelp, toggleHelp, textInputActive} = useApp();
 	const {exit} = useInkApp();
 	const {stdout} = useStdout();
 
 	useInput((input, key) => {
-		if (input.toLowerCase() === 'q') {
-			stdout.write(ansiEscapes.clearTerminal);
-			exit();
-		}
+		const action = getGlobalKeyAction(input, key, {
+			textInputActive,
+			showHelp,
+		});
 
-		if (input === '?' && !showHelp) {
-			toggleHelp();
-			return;
-		}
+		switch (action) {
+			case 'quit': {
+				stdout.write(ansiEscapes.clearTerminal);
+				exit();
+				break;
+			}
 
-		if (key.escape && canGoBack) {
-			goBack();
+			case 'help': {
+				toggleHelp();
+				break;
+			}
+
+			default: {
+				break;
+			}
 		}
 	});
 

@@ -93,7 +93,12 @@ describe('api/papers - searchPapers', () => {
 describe('api/papers - getPapersByDate', () => {
 	const dateResponse = {
 		papers: [mockPaper],
-		pagination: {total: 1, page: 1, limit: 20},
+		totalCount: 1,
+		page: 1,
+		pageSize: 20,
+		totalPages: 1,
+		hasNextPage: false,
+		hasPreviousPage: false,
 	};
 
 	beforeEach(() => {
@@ -105,7 +110,7 @@ describe('api/papers - getPapersByDate', () => {
 		await getPapersByDate('2024-01-15');
 
 		expect(get).toHaveBeenCalledWith('/papers/by-date/2024-01-15', {
-			params: {page: 1, limit: 20},
+			params: {page: 1, pageSize: 20},
 		});
 	});
 
@@ -113,7 +118,7 @@ describe('api/papers - getPapersByDate', () => {
 		await getPapersByDate('2024-01-15', 2, 15);
 
 		expect(get).toHaveBeenCalledWith('/papers/by-date/2024-01-15', {
-			params: {page: 2, limit: 15},
+			params: {page: 2, pageSize: 15},
 		});
 	});
 

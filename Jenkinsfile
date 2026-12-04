@@ -1,4 +1,3 @@
-// Ported from .github/workflows/ci.yml (Node 20: npm ci, npm test = prettier, xo, jest).
 pipeline {
     agent { label 'paperflow-docker' }
     options {
