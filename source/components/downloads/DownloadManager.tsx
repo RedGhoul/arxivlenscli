@@ -1,5 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Box, Text, useInput} from 'ink';
+import {Box, Text} from 'ink';
+import {useScreenInput} from '../../hooks/useScreenInput.js';
+import {useApp} from '../../context/AppContext.js';
 import {Header} from '../common/Header.js';
 import {Footer} from '../common/Footer.js';
 import {ErrorMessage} from '../common/ErrorMessage.js';
@@ -7,7 +9,6 @@ import {DownloadProgress} from './DownloadProgress.js';
 import {DownloadPathPrompt} from './DownloadPathPrompt.js';
 import {useNavigation} from '../../hooks/useNavigation.js';
 import {useDownloads} from '../../hooks/useDownloads.js';
-import {useApp} from '../../context/AppContext.js';
 import {useTheme} from '../../theme/index.js';
 import type {PaperListItem} from '../../api/types.js';
 
@@ -58,7 +59,7 @@ export function DownloadManager() {
 		goBack();
 	};
 
-	useInput((input, key) => {
+	useScreenInput((input, key) => {
 		if (showPathPrompt) return;
 
 		if (key.escape || input === 'q') {

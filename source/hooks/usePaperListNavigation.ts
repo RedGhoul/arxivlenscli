@@ -1,5 +1,5 @@
 import {useState, useEffect, useCallback} from 'react';
-import {useInput} from 'ink';
+import {useScreenInput} from './useScreenInput.js';
 import type {PaperListItem} from '../api/types.js';
 
 export interface UsePaperListNavigationOptions {
@@ -64,7 +64,7 @@ export function usePaperListNavigation({
 		});
 	}, [papers, selectedIndex, enableDownloadSelection]);
 
-	useInput((input, key) => {
+	useScreenInput((input, key) => {
 		if (loading) return;
 
 		// Back navigation

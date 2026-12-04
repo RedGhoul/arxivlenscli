@@ -1,7 +1,9 @@
 import React, {useState} from 'react';
-import {Box, Text, useInput} from 'ink';
+import {Box, Text} from 'ink';
 import TextInput from 'ink-text-input';
 import SelectInput from 'ink-select-input';
+import {useApp} from '../../context/AppContext.js';
+import {useScreenInput} from '../../hooks/useScreenInput.js';
 import {Header} from '../common/Header.js';
 import {Footer} from '../common/Footer.js';
 import {Frame} from '../common/Frame.js';
@@ -15,6 +17,7 @@ import {useTextInputFocus} from '../../hooks/useTextInputFocus.js';
 type Mode = 'preset' | 'custom';
 
 export function DateBrowser() {
+	const {showHelp} = useApp();
 	const {navigate, goBack} = useNavigation();
 	const {colors, symbols} = useTheme();
 	const pageSize = usePageSize();
@@ -38,7 +41,7 @@ export function DateBrowser() {
 		loadPapersForDate(date);
 	};
 
-	useInput((input, key) => {
+	useScreenInput((input, key) => {
 		if (key.escape) {
 			if (mode === 'custom') {
 				setMode('preset');
@@ -73,6 +76,7 @@ export function DateBrowser() {
 							</Text>
 						</Box>
 						<SelectInput
+							isFocused={!showHelp}
 							items={DATE_PRESETS.map(p => ({label: p.label, value: p.value}))}
 							onSelect={handlePresetSelect}
 						/>
@@ -88,6 +92,7 @@ export function DateBrowser() {
 						</Box>
 						<Box marginLeft={2}>
 							<TextInput
+								focus={!showHelp}
 								value={customDate}
 								onChange={setCustomDate}
 								placeholder="2024-12-20"

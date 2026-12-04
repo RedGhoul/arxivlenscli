@@ -1,5 +1,7 @@
 import React, {useState, useEffect} from 'react';
-import {Box, Text, useInput} from 'ink';
+import {Box, Text} from 'ink';
+import {useScreenInput} from '../../hooks/useScreenInput.js';
+import {useApp} from '../../context/AppContext.js';
 import {Header} from '../common/Header.js';
 import {Footer} from '../common/Footer.js';
 import {Pagination} from '../common/Pagination.js';
@@ -8,7 +10,6 @@ import {ErrorMessage} from '../common/ErrorMessage.js';
 import {PaperListItem} from './PaperListItem.js';
 import {useNavigation} from '../../hooks/useNavigation.js';
 import {usePaperSearch} from '../../hooks/usePapers.js';
-import {useApp} from '../../context/AppContext.js';
 import type {SearchParams} from '../../api/types.js';
 import {useTheme} from '../../theme/index.js';
 import type {Route} from '../../utils/constants.js';
@@ -68,7 +69,7 @@ export function PaperList() {
 		}
 	};
 
-	useInput((input, key) => {
+	useScreenInput((input, key) => {
 		if (loading) return;
 
 		if (key.escape || input === 'q') {

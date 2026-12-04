@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useRef, useCallback} from 'react';
+import React, {useCallback} from 'react';
 import {Box, Text} from 'ink';
 import {Header} from '../common/Header.js';
 import {Footer} from '../common/Footer.js';
@@ -12,6 +12,7 @@ import {useApp} from '../../context/AppContext.js';
 import {useTheme} from '../../theme/index.js';
 import {usePaperListNavigation} from '../../hooks/usePaperListNavigation.js';
 import type {
+	PaperSearchResponse,
 	SearchParams,
 	PaperListItem as PaperListItemType,
 } from '../../api/types.js';
@@ -22,41 +23,16 @@ export function SearchResults() {
 	const {search, loading, error} = usePaperSearch();
 	const {colors} = useTheme();
 
-	const [papers, setPapers] = useState<PaperListItemType[]>([]);
-
 	const title = (params['title'] as string) || 'Papers';
 	const searchParams = params['searchParams'] as SearchParams;
-	const page = (params['page'] as number) || 1;
-	const totalPages = (params['totalPages'] as number) || 1;
-	const hasNext = (params['hasNext'] as boolean) || false;
-	const hasPrev = (params['hasPrev'] as boolean) || false;
-	const totalCount = (params['totalCount'] as number) || 0;
-
-	// Track request ID to prevent stale updates from out-of-order responses
-	const requestIdRef = useRef(0);
-	// Track what was last fetched to prevent duplicate API calls
-	const lastFetchKeyRef = useRef('');
-
-	useEffect(() => {
-		const fetchKey = JSON.stringify({searchParams, page});
-		if (fetchKey === lastFetchKeyRef.current) return;
-		lastFetchKeyRef.current = fetchKey;
-
-		// Increment request ID to track this specific request
-		const currentRequestId = ++requestIdRef.current;
-
-		async function fetchResults() {
-			if (searchParams) {
-				const result = await search({...searchParams, page});
-				// Only update state if this is still the current request
-				if (result && currentRequestId === requestIdRef.current) {
-					setPapers(result.papers || []);
-				}
-			}
-		}
-
-		void fetchResults();
-	}, [page, search, searchParams]);
+	const {
+		papers,
+		page,
+		totalPages,
+		totalCount,
+		hasNextPage: hasNext,
+		hasPreviousPage: hasPrev,
+	} = params['result'] as PaperSearchResponse;
 
 	const handleSelectPaper = useCallback(
 		(paper: PaperListItemType) => {
@@ -68,55 +44,12 @@ export function SearchResults() {
 		[setSelectedPaper, navigate],
 	);
 
-	const handlePreviousPage = useCallback(async () => {
-		try {
-			if (searchParams) {
-				const newPage = page - 1;
-				const result = await search({...searchParams, page: newPage});
-				if (result) {
-					lastFetchKeyRef.current = JSON.stringify({
-						searchParams,
-						page: newPage,
-					});
-					setPapers(result.papers || []);
-					navigate('search-results', {
-						...params,
-						page: result.page,
-						totalPages: result.totalPages,
-						hasNext: result.hasNextPage,
-						hasPrev: result.hasPreviousPage,
-					});
-				}
-			}
-		} catch {
-			// Error is already surfaced via useApi's error state
+	const changePage = async (page: number) => {
+		const result = await search({...searchParams, page});
+		if (result) {
+			navigate('search-results', {...params, result});
 		}
-	}, [searchParams, search, page, navigate, params]);
-
-	const handleNextPage = useCallback(async () => {
-		try {
-			if (searchParams) {
-				const newPage = page + 1;
-				const result = await search({...searchParams, page: newPage});
-				if (result) {
-					lastFetchKeyRef.current = JSON.stringify({
-						searchParams,
-						page: newPage,
-					});
-					setPapers(result.papers || []);
-					navigate('search-results', {
-						...params,
-						page: result.page,
-						totalPages: result.totalPages,
-						hasNext: result.hasNextPage,
-						hasPrev: result.hasPreviousPage,
-					});
-				}
-			}
-		} catch {
-			// Error is already surfaced via useApi's error state
-		}
-	}, [searchParams, search, page, navigate, params]);
+	};
 
 	const handleDownload = useCallback(
 		(selectedPapers: PaperListItemType[]) => {
@@ -134,8 +67,8 @@ export function SearchResults() {
 		hasNext,
 		hasPrev,
 		onSelectPaper: handleSelectPaper,
-		onPreviousPage: handlePreviousPage,
-		onNextPage: handleNextPage,
+		onPreviousPage: () => changePage(page - 1),
+		onNextPage: () => changePage(page + 1),
 		onGoBack: goBack,
 		onDownload: handleDownload,
 		enableDownloadSelection: true,

@@ -1,9 +1,10 @@
 import React, {useState} from 'react';
 import process from 'node:process';
-import {Box, Text, useInput} from 'ink';
+import {Box, Text} from 'ink';
 import TextInput from 'ink-text-input';
-import {Frame} from '../common/Frame.js';
+import {useScreenInput} from '../../hooks/useScreenInput.js';
 import {useApp} from '../../context/AppContext.js';
+import {Frame} from '../common/Frame.js';
 import {useTheme} from '../../theme/index.js';
 import {useTextInputFocus} from '../../hooks/useTextInputFocus.js';
 
@@ -17,7 +18,7 @@ export function DownloadPathPrompt({
 	onCancel,
 }: DownloadPathPromptProps) {
 	const {colors, symbols} = useTheme();
-	const {settings} = useApp();
+	const {showHelp, settings} = useApp();
 	const defaultPath = settings.downloadPath || process.cwd();
 	const [path, setPath] = useState(defaultPath);
 
@@ -29,7 +30,7 @@ export function DownloadPathPrompt({
 		}
 	};
 
-	useInput((_input, key) => {
+	useScreenInput((_input, key) => {
 		if (key.escape) {
 			onCancel();
 			return;
@@ -51,9 +52,9 @@ export function DownloadPathPrompt({
 					<Box marginTop={1}>
 						<Text color={colors.foreground}>{symbols.prompt} Path: </Text>
 						<TextInput
+							focus={!showHelp}
 							value={path}
 							onChange={setPath}
-							onSubmit={handleSubmit}
 							placeholder={defaultPath}
 						/>
 					</Box>

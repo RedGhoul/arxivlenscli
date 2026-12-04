@@ -1,5 +1,6 @@
 import React, {useState, useEffect} from 'react';
-import {Box, Text, useInput} from 'ink';
+import {Box, Text} from 'ink';
+import {useScreenInput} from '../../hooks/useScreenInput.js';
 import {Header} from '../common/Header.js';
 import {Footer} from '../common/Footer.js';
 import {Pagination} from '../common/Pagination.js';
@@ -44,7 +45,7 @@ export function AuthorList() {
 		}
 	};
 
-	useInput((input, key) => {
+	useScreenInput((input, key) => {
 		if (loading) return;
 
 		if (key.escape || input === 'q') {

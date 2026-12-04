@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
-import {Box, Text, useInput, useApp as useInkApp} from 'ink';
+import {Box, Text, useApp as useInkApp} from 'ink';
+import {useScreenInput} from '../../hooks/useScreenInput.js';
 import {Header} from '../common/Header.js';
 import {Footer} from '../common/Footer.js';
 import {Frame} from '../common/Frame.js';
@@ -22,7 +23,7 @@ export function MainMenu() {
 		navigate(value as Route);
 	};
 
-	useInput((input, key) => {
+	useScreenInput((input, key) => {
 		if (input === 'q') {
 			exit();
 			return;

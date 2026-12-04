@@ -1,5 +1,6 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {Box, Text, useInput} from 'ink';
+import {Box, Text} from 'ink';
+import {useScreenInput} from '../../hooks/useScreenInput.js';
 import {Header} from '../common/Header.js';
 import {Footer} from '../common/Footer.js';
 import {Spinner} from '../common/Spinner.js';
@@ -89,7 +90,7 @@ export function KeyFindingsView() {
 		};
 	}, [paperId]);
 
-	useInput((input, key) => {
+	useScreenInput((input, key) => {
 		if (key.escape || input === 'q') {
 			goBack();
 			return;

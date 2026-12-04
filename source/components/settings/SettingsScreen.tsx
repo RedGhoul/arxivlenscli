@@ -1,10 +1,11 @@
 import React, {useState, useEffect} from 'react';
-import {Box, Text, useInput} from 'ink';
+import {Box, Text} from 'ink';
+import {useScreenInput} from '../../hooks/useScreenInput.js';
+import {useApp} from '../../context/AppContext.js';
 import {Header} from '../common/Header.js';
 import {Footer} from '../common/Footer.js';
 import {Frame} from '../common/Frame.js';
 import {resetSettings, type Settings} from '../../config/settings.js';
-import {useApp} from '../../context/AppContext.js';
 import {useTheme} from '../../theme/index.js';
 
 type SettingKey = keyof Settings;
@@ -166,7 +167,7 @@ export function SettingsScreen() {
 		setMessage({text: 'Settings reset to defaults', type: 'success'});
 	};
 
-	useInput((input, key) => {
+	useScreenInput((input, key) => {
 		if (key.escape) {
 			goBack();
 			return;

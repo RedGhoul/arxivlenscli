@@ -1,5 +1,5 @@
 import React from 'react';
-import {useInput, useApp as useInkApp, useStdout} from 'ink';
+import {Box, useInput, useApp as useInkApp, useStdout} from 'ink';
 import ansiEscapes from 'ansi-escapes';
 import {AppProvider, useApp} from './context/AppContext.js';
 import {MainMenu} from './components/menu/MainMenu.js';
@@ -21,7 +21,7 @@ import {HelpOverlay} from './components/common/HelpOverlay.js';
 import {getGlobalKeyAction} from './utils/globalKeys.js';
 
 function Router() {
-	const {navigation, showHelp, toggleHelp, textInputActive} = useApp();
+	const {showHelp, toggleHelp, textInputActive} = useApp();
 	const {exit} = useInkApp();
 	const {stdout} = useStdout();
 
@@ -49,9 +49,18 @@ function Router() {
 		}
 	});
 
-	if (showHelp) {
-		return <HelpOverlay onClose={toggleHelp} />;
-	}
+	return (
+		<>
+			<Box display={showHelp ? 'none' : 'flex'} flexDirection="column">
+				<Screen />
+			</Box>
+			{showHelp && <HelpOverlay onClose={toggleHelp} />}
+		</>
+	);
+}
+
+function Screen() {
+	const {navigation} = useApp();
 
 	const {route} = navigation;
 
